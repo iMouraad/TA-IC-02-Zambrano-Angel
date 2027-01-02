@@ -1,0 +1,52 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish]{babel}
+\usepackage{graphicx,booktabs,tabularx,array}
+\usepackage[hidelinks]{hyperref}
+\usepackage[backend=biber,style=ieee]{biblatex}
+\addbibresource{referencias.bib}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\begin{document}
+
+\begin{center}
+\includegraphics[width=1.8cm]{logo-uteq.png}\par\smallskip
+{\large\bfseries Universidad Técnica Estatal de Quevedo}\par
+Carrera de Ingeniería en Software, Aplicaciones Distribuidas, 7.º nivel, paralelo B\par\medskip
+{\Large\bfseries TA-IC-02: NewSQL frente a NoSQL.\\ CockroachDB y Apache Cassandra}\par\medskip
+Angel Daniel Zambrano Yong\quad\textperiodcentered\quad Docente: Gleiston Cicerón Guerrero Ulloa, PhD\par
+Semana 10, enero de 2027
+\end{center}
+
+\section{Sistemas elegidos}
+% PENDIENTE (Angel): 3 o 4 líneas sobre por qué CockroachDB (NewSQL) y Cassandra (NoSQL).
+
+\section{Ficha comparativa}
+% PENDIENTE (Angel): llenar cada celda con tus palabras y su cita.
+\begin{table}[h]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}p{2.6cm}YY@{}}
+\toprule
+\textbf{Criterio} & \textbf{CockroachDB (NewSQL)} & \textbf{Apache Cassandra (NoSQL)}\\
+\midrule
+Modelo de datos & & \\\midrule
+Fragmentación & & \\\midrule
+Replicación & & \\\midrule
+Consistencia & & \\\midrule
+Partición (CAP y PACELC) & & \\\midrule
+Transacciones & & \\\midrule
+Caso de uso típico & & \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Análisis: ¿cuál usaría en SGIRI?}
+% PENDIENTE (Angel): 1 a 2 páginas, con las consultas y escrituras frecuentes de SGIRI.
+
+\section{Declaración de uso de inteligencia artificial}
+% PENDIENTE: escribir cómo se usó la IA de verdad.
+
+\printbibliography[title={Referencias}]
+\end{document}
