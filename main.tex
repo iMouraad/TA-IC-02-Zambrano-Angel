@@ -3,7 +3,7 @@
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
 \usepackage[spanish]{babel}
-\usepackage{graphicx,booktabs,tabularx,array}
+\usepackage{graphicx,booktabs,tabularx,array,float}
 \usepackage[hidelinks]{hyperref}
 \usepackage[backend=biber,style=ieee]{biblatex}
 \addbibresource{referencias.bib}
@@ -21,10 +21,10 @@ Semana 10, enero de 2027
 \end{center}
 
 \section{Sistemas elegidos}
-% PENDIENTE (Angel): 3 o 4 líneas sobre por qué CockroachDB (NewSQL) y Cassandra (NoSQL).
+Elegí CockroachDB porque es de los NewSQL más usados: reparte los datos en varios nodos y aun así mantiene SQL y transacciones ACID \cite{pina2023,crdbfaq}. Cassandra ya la había estudiado en el TA-IND-01 y es de las bases NoSQL más conocidas. Además, las dos guardan tres copias de cada dato en la configuración habitual, así que puedo compararlas en igualdad de condiciones \cite{crdbrepl,cassdynamo}.
 
 \section{Ficha comparativa}
-\begin{table}[h]
+\begin{table}[H]
 \centering\small
 \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.1cm}YY@{}}
 \toprule
@@ -42,7 +42,17 @@ Caso de uso típico & Datos donde un error causa problemas serios: pagos o incid
 \end{table}
 
 \section{Análisis: ¿cuál usaría en SGIRI?}
-% PENDIENTE (Angel): 1 a 2 páginas, con las consultas y escrituras frecuentes de SGIRI.
+SGIRI es el sistema de gestión de incidencias de red de nuestro PFC (equipo MMZ) \cite{sgiri}. Revisando su servicio de incidencias, las consultas más frecuentes son tres. La primera es la del técnico que revisa sus incidencias asignadas (\texttt{GET /tickets?technicianId=\dots\&status=\dots}). La segunda, el cliente que consulta el estado de su reporte (\texttt{GET /public/tickets/\{number\}}). La tercera serían los reportes por fecha del administrador, que todavía no existen: hoy \texttt{GET /tickets} filtra por estado, prioridad, técnico y cliente, pero no por fecha. Las escrituras que más se repiten son registrar una incidencia (\texttt{POST /tickets}) y cambiarle el estado o asignarle técnico (\texttt{POST /tickets/\{id\}/status} y \texttt{/assign}).
+
+\textbf{Asignaciones simultáneas.} Si dos personas asignan técnicos distintos a la misma incidencia, una asignación puede pisar a la otra y dos técnicos terminarían creyendo que la incidencia es suya. SGIRI ya lo controla en el código: cada asignación envía un \texttt{expectedVersion} y, si la incidencia cambió mientras tanto, el servicio responde 409 \texttt{VERSION\_CONFLICT}. CockroachDB refuerza esto, porque sus transacciones SERIALIZABLE hacen fallar o reintentar la segunda asignación \cite{crdbtxn}. En Cassandra, por defecto, se queda la escritura con la marca de tiempo más reciente y la otra se pierde sin avisar \cite{cassdynamo}, salvo que se use una lightweight transaction \cite{cassguar}.
+
+\textbf{Estado visible para el cliente.} Si un técnico cierra una incidencia, el cliente debería verla cerrada de inmediato. Si le aparece abierta unos segundos, puede volver a llamar por un problema ya resuelto o calificar mal el servicio sin razón. Eso pide consistencia fuerte en la lectura, que CockroachDB da por defecto y que en Cassandra exige QUORUM al leer y al escribir \cite{ferreira2025}.
+
+\textbf{Reportes por fecha.} Con fragmentación por rango, las incidencias de diciembre quedan guardadas juntas \cite{crdbarch}. Con hash estarían repartidas en todos los nodos y habría que consultarlos todos para armar el reporte \cite{cassdynamo}.
+
+\textbf{Decisión.} Para SGIRI elegiría CockroachDB. Asignar técnicos, cambiar estados y mostrar el estado real necesitan consistencia y transacciones, y además sigue siendo SQL, como el PostgreSQL que SGIRI ya usa. Cassandra sí tendría lugar en las métricas de latencia y disponibilidad de la red: son escrituras constantes que casi nunca se editan, y un dato con unos segundos de atraso no afecta a nadie.
+
+La desventaja que acepto es que cada escritura tarda un poco más, porque debe confirmarla la mayoría de los nodos \cite{crdbrepl}. También hay que programar reintentos para cuando dos transacciones chocan \cite{crdbtxn}, y hacen falta al menos tres nodos para aguantar la caída de uno. Para la cantidad de incidencias de un proveedor de internet pequeño, esa demora no se nota.
 
 \section{Declaración de uso de inteligencia artificial}
 % PENDIENTE: escribir cómo se usó la IA de verdad.
