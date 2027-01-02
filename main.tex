@@ -24,20 +24,19 @@ Semana 10, enero de 2027
 % PENDIENTE (Angel): 3 o 4 líneas sobre por qué CockroachDB (NewSQL) y Cassandra (NoSQL).
 
 \section{Ficha comparativa}
-% PENDIENTE (Angel): llenar cada celda con tus palabras y su cita.
 \begin{table}[h]
 \centering\small
-\begin{tabularx}{\linewidth}{@{}p{2.6cm}YY@{}}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.1cm}YY@{}}
 \toprule
 \textbf{Criterio} & \textbf{CockroachDB (NewSQL)} & \textbf{Apache Cassandra (NoSQL)}\\
 \midrule
-Modelo de datos & & \\\midrule
-Fragmentación & & \\\midrule
-Replicación & & \\\midrule
-Consistencia & & \\\midrule
-Partición (CAP y PACELC) & & \\\midrule
-Transacciones & & \\\midrule
-Caso de uso típico & & \\
+Modelo de datos & Tablas relacionales como en PostgreSQL, consultadas con SQL: JOIN, claves foráneas e índices secundarios \cite{crdbfaq,pina2023}. & Filas agrupadas por clave de partición y consultadas con CQL, sin JOIN. Se diseña una tabla por consulta, aunque se repitan datos \cite{cassmodel}. \\\midrule
+Fragmentación & Por rango: las claves se dividen en rangos ordenados, así las búsquedas entre dos valores quedan juntas y salen rápidas \cite{crdbarch}. & Por hash: la clave de partición se ubica en un anillo de nodos. Reparte parejo, pero las búsquedas por rango dejan de ser eficientes \cite{cassdynamo}. \\\midrule
+Replicación & Tres réplicas por rango, con un líder. Una escritura se confirma cuando dos de tres la aceptan por Raft, y todas guardan los cambios en el mismo orden \cite{crdbrepl}. & Sin líder: cualquier nodo recibe la escritura y la reenvía a las réplicas. Si hay cambios distintos, gana la marca de tiempo más reciente; no se espera elección, pero las copias pueden quedar desiguales hasta repararse \cite{cassdynamo}. \\\midrule
+Consistencia & Siempre SERIALIZABLE: las transacciones se ven como si corrieran una por una. Da el dato correcto a cambio de más latencia y reintentos cuando chocan \cite{crdbtxn}. & Se elige en cada consulta (ONE, QUORUM, ALL). ONE responde rápido pero puede traer un dato viejo; QUORUM al leer y al escribir siempre da lo último \cite{cassdynamo,ferreira2025,ferreira2024}. \\\midrule
+Partición (CAP y PACELC) & CP: el lado sin mayoría deja de responder hasta que vuelve la red. Sin partición prefiere consistencia: PC/EC \cite{crdbrepl}. & AP: con ONE responde en ambos lados aunque el dato esté desactualizado \cite{cassguar}. Sin partición prefiere latencia: PA/EL \cite{abadi2012}. \\\midrule
+Transacciones & ACID distribuidas: cambian varias filas o tablas de una vez sin dejar nada a medias \cite{crdbtxn}. & Solo lightweight transactions con Paxos sobre una partición, para condiciones puntuales como insertar si no existe; requieren varias rondas entre réplicas \cite{cassguar}. \\\midrule
+Caso de uso típico & Datos donde un error causa problemas serios: pagos o incidencias con estado y técnico asignado. No apta para analítica pesada \cite{crdbfaq}. & Aplicaciones con muchos clientes y volúmenes de datos muy grandes, donde un dato atrasado unos segundos no importa, como métricas o sensores \cite{cassguar}. \\
 \bottomrule
 \end{tabularx}
 \end{table}
